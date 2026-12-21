@@ -45,25 +45,24 @@ class MainActivity : AppCompatActivity() {
         setContentView(webView)
     }
 
-    private inner class LocalRouterBridge {
+    inner class LocalRouterBridge {
         @JavascriptInterface
         fun checkHealth(host: String, port: Int, requestId: String) {
-            if (host !in setOf("localhost", "127.0.0.1", "::1") ||
+            if (host !in setOf("localhost", "127.0.0.1") ||
                 port !in 1..65535 ||
                 requestId.length > 64 ||
                 !requestId.matches(Regex("[A-Za-z0-9_-]+"))
             ) {
                 sendResult(requestId, JSONObject()
                     .put("ok", false)
-                    .put("message", "Only localhost, 127.0.0.1 or ::1 is allowed.")
+                    .put("message", "Only localhost or 127.0.0.1 is allowed.")
                     .toString())
                 return
             }
 
             ioExecutor.execute {
                 val result = try {
-                    val address = if (host == "::1") "[::1]" else host
-                    val connection = URL("http://$address:$port/health")
+                    val connection = URL("http://$host:$port/health")
                         .openConnection() as HttpURLConnection
                     connection.requestMethod = "GET"
                     connection.connectTimeout = 2500
