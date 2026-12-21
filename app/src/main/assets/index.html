@@ -6,58 +6,195 @@
   <meta name="color-scheme" content="dark">
   <title>FUSION Router Offline</title>
   <style>
-    :root{font-family:Inter,Roboto,Arial,sans-serif;color:#edf1ff;background:#080d1b}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#20285a 0,transparent 38%),#080d1b}
-    main{width:min(760px,100%);margin:auto;padding:28px 20px 48px}
+    :root{font-family:Inter,Roboto,Arial,sans-serif;color:#edf1ff;background:#080d1b;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% -8%,#27336e 0,transparent 42%),radial-gradient(ellipse at 0 55%,#17264a 0,transparent 40%),#080d1b}
+    main{width:min(900px,100%);margin:auto;padding:22px 16px 44px}
     .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .brand{font-weight:800;letter-spacing:.08em;color:#aebaff}.pill{border:1px solid #33416e;border-radius:99px;padding:7px 11px;color:#a8f0d0;font-size:12px}
-    h1{font-size:clamp(30px,8vw,48px);line-height:1.05;margin:44px 0 12px}p{color:#aab4d2;line-height:1.6}
-    .panel{margin-top:24px;padding:20px;border:1px solid #29345b;border-radius:20px;background:#111a31dd;box-shadow:0 18px 50px #0005}
-    .status{display:flex;align-items:center;gap:10px;font-weight:650}.dot{width:9px;height:9px;border-radius:50%;background:#4ee0ac;box-shadow:0 0 14px #4ee0ac}
-    .muted{font-size:13px;color:#8290b5}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-    button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:#7888ff;color:#081020}
-    button.secondary{background:#202c4b;color:#dce3ff}#result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px}
+    .brand{font-size:13px;font-weight:850;letter-spacing:.13em;color:#b8c4ff}
+    .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #34436e;border-radius:99px;padding:7px 10px;color:#b8c6ff;font-size:11px;letter-spacing:.06em}
+    .green{color:#9cf2d2}.dot{width:7px;height:7px;border-radius:50%;background:#7888ff;box-shadow:0 0 12px #7888ff}
+    h1{font-size:clamp(31px,8vw,52px);line-height:1.02;letter-spacing:-.045em;margin:38px 0 12px}
+    h1 span{color:#9caaff}.intro{max-width:620px;color:#aab5d4;line-height:1.65;font-size:14px;margin:0}
+    .section-title{font-size:12px;font-weight:800;letter-spacing:.12em;color:#8594bb;margin:26px 2px 12px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .panel{min-width:0;padding:17px;border:1px solid #28365c;border-radius:18px;background:linear-gradient(145deg,#15203bdd,#10182bdd);box-shadow:0 15px 45px #0003}
+    .wide{grid-column:1/-1}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    h2{font-size:15px;margin:0;font-weight:750}.sub{font-size:12px;color:#8998bd;line-height:1.5;margin:8px 0 0}
+    .state{font-size:11px;color:#aab6d7;border:1px solid #34436a;padding:5px 8px;border-radius:99px;white-space:nowrap}
+    .state.ok{color:#9cf2d2;border-color:#286451}.state.warn{color:#ffd69a;border-color:#70552d}
+    .endpoint{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:9px;margin-top:16px}
+    label{display:block;color:#98a6ca;font-size:11px;margin:0 0 7px}
+    input,select{width:100%;min-width:0;border:1px solid #34436a;border-radius:11px;background:#0b1328;color:#edf1ff;padding:12px;font:inherit;font-size:14px;outline:none}
+    input:focus,select:focus{border-color:#8494ff;box-shadow:0 0 0 3px #8494ff22}
+    button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-size:13px;font-weight:750;background:linear-gradient(135deg,#a5b0ff,#7485ff);color:#081020;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}.secondary{background:#202d4c;color:#dce4ff;border:1px solid #394a75}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+    .result{margin-top:13px;padding:11px 12px;border-radius:10px;background:#0b1429;color:#9eaccd;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+    .metric{padding:11px 9px;border:1px solid #29385f;border-radius:12px;background:#0c152a}
+    .metric strong{display:block;font-size:19px;letter-spacing:-.03em}.metric span{display:block;color:#8594b8;font-size:10px;margin-top:4px}
+    .list{display:grid;gap:10px;margin-top:14px}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;color:#b9c4df}
+    .item span:last-child{color:#8493b8;text-align:right}.bar{height:5px;border-radius:9px;background:#202c4b;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7286ff,#a3b0ff);border-radius:9px}
+    .log{height:124px;overflow:auto;background:#080f20;border:1px solid #273457;border-radius:11px;padding:10px;color:#8fa1c8;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+    .footer{font-size:11px;color:#65769f;text-align:center;line-height:1.6;margin:22px 10px 0}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.endpoint{grid-template-columns:minmax(0,1fr) 88px}.metrics{gap:6px}.panel{padding:15px}}
   </style>
 </head>
 <body>
 <main>
-  <div class="top"><div class="brand">FUSION / ROUTER</div><div class="pill">LOCAL-FIRST</div></div>
-  <h1>Offline AI<br>Router</h1>
-  <p>Local control interface. Connect a compatible local engine when it is running on this device or local network.</p>
-  <section class="panel">
-    <div class="status"><span class="dot"></span><span>App interface ready</span></div>
-    <p class="muted">This status confirms the bundled interface loaded. It does not indicate that an AI model or local server is connected.</p>
-    <div class="actions">
-      <button id="check">Check local endpoint</button>
-      <button class="secondary" id="clear">Clear status</button>
-    </div>
-    <p id="result" class="muted" role="status" aria-live="polite">No connection test has been run.</p>
+  <header class="top">
+    <div class="brand">FUSION / ROUTER</div>
+    <div class="chip"><span class="dot"></span> LOCAL-FIRST • OFFLINE UI</div>
+  </header>
+
+  <h1>Local AI<br><span>Control Center.</span></h1>
+  <p class="intro">A local-first control panel for a router service running on this Android device. Check the loopback endpoint, inspect connection state and prepare the routing profile. The interface does not claim that an AI model is loaded until a compatible service confirms it.</p>
+
+  <div class="section-title">SYSTEM OVERVIEW</div>
+  <section class="grid">
+    <article class="panel">
+      <div class="panel-head"><h2>Application</h2><span class="state ok">READY</span></div>
+      <p class="sub">Bundled interface and Android WebView are running.</p>
+      <div class="metrics"><div class="metric"><strong>UI</strong><span>Loaded</span></div><div class="metric"><strong>OFF</strong><span>Cloud dependency</span></div><div class="metric"><strong>26+</strong><span>Android API</span></div></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>Local service</h2><span class="state warn" id="serviceState">NOT CHECKED</span></div>
+      <p class="sub">The local router is a separate process. Start it before running a health check.</p>
+      <div class="list">
+        <div class="item"><span>Transport</span><span>HTTP loopback</span></div>
+        <div class="item"><span>Health route</span><span>/health</span></div>
+        <div class="item"><span>Connection</span><span id="connectionLabel">Unknown</span></div>
+      </div>
+    </article>
+
+    <article class="panel wide">
+      <div class="panel-head"><h2>Endpoint diagnostics</h2><span class="state" id="testState">IDLE</span></div>
+      <p class="sub">For safety, this app only connects to localhost, 127.0.0.1 or ::1. The Android bridge performs the request directly, avoiding browser CORS restrictions.</p>
+      <div class="endpoint">
+        <div><label for="host">LOCAL HOST</label><input id="host" value="127.0.0.1" autocomplete="off" spellcheck="false"></div>
+        <div><label for="port">PORT</label><input id="port" type="number" inputmode="numeric" min="1" max="65535" value="8765"></div>
+      </div>
+      <div class="actions">
+        <button id="check">Run health check</button>
+        <button class="secondary" id="reset">Reset endpoint</button>
+      </div>
+      <div class="result" id="result" role="status" aria-live="polite">Waiting for a manual connection test.</div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>Routing profile</h2><span class="state">CONFIG</span></div>
+      <p class="sub">Choose a preferred routing mode. This is a saved UI preference; actual inference requires a connected engine.</p>
+      <div style="margin-top:15px"><label for="profile">PREFERRED MODE</label>
+        <select id="profile"><option value="balanced">Balanced local</option><option value="low-memory">Low memory</option><option value="fast">Fast response</option><option value="manual">Manual selection</option></select>
+      </div>
+      <div class="list"><div class="item"><span>Auto failover</span><span>Not active yet</span></div><div class="item"><span>Model routing</span><span>Engine required</span></div></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h2>Model manager</h2><span class="state warn">NO ENGINE</span></div>
+      <p class="sub">No model files or inference runtime are bundled in this foundation build.</p>
+      <div class="list">
+        <div class="item"><span>Model discovery</span><span>Not connected</span></div>
+        <div class="item"><span>Loaded models</span><span>0 confirmed</span></div>
+        <div class="item"><span>Runtime</span><span>Awaiting integration</span></div>
+      </div>
+    </article>
+
+    <article class="panel wide">
+      <div class="panel-head"><h2>Activity log</h2><button class="secondary" id="clearLog">Clear</button></div>
+      <p class="sub">Local diagnostic events from this interface.</p>
+      <div class="log" id="log" aria-live="polite">[boot] FUSION Router interface initialized.
+[info] No model or local service has been assumed.</div>
+    </article>
   </section>
+  <p class="footer">FUSION ROUTER OFFLINE • Local diagnostics only • No cloud account required for this interface<br>Model inference, model import and automatic routing are not included in this foundation build.</p>
 </main>
 <script>
-  const result = document.getElementById('result');
-  document.getElementById('check').addEventListener('click', async () => {
-    result.textContent = 'Checking http://127.0.0.1:8765/health ...';
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2500);
-    try {
-      const response = await fetch('http://127.0.0.1:8765/health', {
-        method: 'GET', cache: 'no-store', signal: controller.signal
-      });
-      result.textContent = response.ok
-        ? 'Local endpoint responded: HTTP ' + response.status
-        : 'Local endpoint returned HTTP ' + response.status;
-    } catch (error) {
-      result.textContent = error.name === 'AbortError'
-        ? 'Local endpoint timed out.'
-        : 'No local endpoint response. Start the local router service and try again.';
-    } finally {
-      clearTimeout(timeout);
+  const $ = id => document.getElementById(id);
+  const log = $('log');
+  const appendLog = message => {
+    const stamp = new Date().toLocaleTimeString();
+    log.textContent += '\n[' + stamp + '] ' + message;
+    log.scrollTop = log.scrollHeight;
+  };
+  let requestCounter = 0;
+  const pending = new Map();
+
+  function onNativeHealthResult(id, raw) {
+    const resolve = pending.get(id);
+    if (!resolve) return;
+    pending.delete(id);
+    try { resolve(JSON.parse(raw)); }
+    catch (_) { resolve({ok:false,message:'Invalid response from Android bridge.'}); }
+  }
+  window.onNativeHealthResult = onNativeHealthResult;
+
+  function nativeHealthCheck(host, port) {
+    return new Promise(resolve => {
+      if (!window.FusionNative || typeof FusionNative.checkHealth !== 'function') {
+        resolve({ok:false,message:'Native Android bridge is unavailable. Reopen the app.'});
+        return;
+      }
+      const id = 'health_' + (++requestCounter);
+      pending.set(id, resolve);
+      FusionNative.checkHealth(host, port, id);
+      setTimeout(() => {
+        if (pending.has(id)) {
+          pending.delete(id);
+          resolve({ok:false,message:'Health check timed out.'});
+        }
+      }, 5000);
+    });
+  }
+
+  $('check').addEventListener('click', async () => {
+    const host = $('host').value.trim().toLowerCase();
+    const port = Number($('port').value);
+    if (!['localhost','127.0.0.1','::1'].includes(host) || !Number.isInteger(port) || port < 1 || port > 65535) {
+      $('result').textContent = 'Enter a permitted loopback host and a valid port (1–65535).';
+      $('testState').textContent = 'INVALID INPUT';
+      $('testState').className = 'state warn';
+      return;
     }
+    $('check').disabled = true;
+    $('testState').textContent = 'CHECKING';
+    $('testState').className = 'state';
+    $('serviceState').textContent = 'CHECKING';
+    $('result').textContent = 'Connecting to http://' + host + ':' + port + '/health …';
+    appendLog('Health check started for ' + host + ':' + port);
+    const response = await nativeHealthCheck(host, port);
+    $('check').disabled = false;
+    $('serviceState').textContent = response.ok ? 'CONNECTED' : 'OFFLINE';
+    $('serviceState').className = response.ok ? 'state ok' : 'state warn';
+    $('testState').textContent = response.ok ? 'SUCCESS' : 'FAILED';
+    $('testState').className = response.ok ? 'state ok' : 'state warn';
+    $('connectionLabel').textContent = response.ok ? 'HTTP ' + response.status : 'No response';
+    $('result').textContent = response.message + (response.status ? ' (HTTP ' + response.status + ')' : '');
+    appendLog((response.ok ? 'Health check passed: ' : 'Health check failed: ') + response.message);
   });
-  document.getElementById('clear').addEventListener('click', () => {
-    result.textContent = 'Status cleared.';
+
+  $('reset').addEventListener('click', () => {
+    $('host').value = '127.0.0.1';
+    $('port').value = '8765';
+    $('serviceState').textContent = 'NOT CHECKED';
+    $('serviceState').className = 'state warn';
+    $('testState').textContent = 'IDLE';
+    $('testState').className = 'state';
+    $('connectionLabel').textContent = 'Unknown';
+    $('result').textContent = 'Endpoint reset. Run a new health check when your service is running.';
+    appendLog('Endpoint settings reset.');
   });
+
+  $('profile').addEventListener('change', event => {
+    try { localStorage.setItem('fusion.routingProfile', event.target.value); } catch (_) {}
+    appendLog('Preferred routing profile set to ' + event.target.value + '. Runtime routing is not yet connected.');
+  });
+  try {
+    const saved = localStorage.getItem('fusion.routingProfile');
+    if (saved && [...$('profile').options].some(option => option.value === saved)) $('profile').value = saved;
+  } catch (_) {}
+  $('clearLog').addEventListener('click', () => { log.textContent = '[info] Activity log cleared.'; });
 </script>
 </body>
 </html>
